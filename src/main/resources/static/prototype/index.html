@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>Contributions · Class Fund</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container">
+        <span class="brand">Class Fund</span>
+        <nav class="nav">
+            <a href="index.html" class="active">Contributions</a>
+            <a href="members.html" class="">Members</a>
+            <a href="chat.html" class="">Class chat</a>
+        </nav>
+        <div class="right">
+            <span class="badge admin">Admin</span>
+            <a href="login.html" class="avatar sm" title="Log out">K</a>
+        </div>
+    </div>
+</header>
+<main class="container page">
+
+    <section class="grid-3">
+        <div class="card tight"><p class="xs muted">Collected</p><p class="strong">GHS 2,140</p></div>
+        <div class="card tight"><p class="xs muted">Spent</p><p class="strong">GHS 600</p></div>
+        <div class="card tight"><p class="xs muted">Open</p><p class="strong">2</p></div>
+    </section>
+
+    <section class="row between">
+        <h1>Contributions</h1>
+        <a href="new-contribution.html" class="btn small">New contribution</a>
+    </section>
+
+    <div class="chips" data-chips="contribs">
+        <button class="chip active" data-value="all">All</button>
+        <button class="chip" data-value="fixed">Fixed</button>
+        <button class="chip" data-value="open">Open</button>
+        <button class="chip" data-value="closed">Closed</button>
+    </div>
+
+    <section id="contribs" class="stack" data-list data-filter-key="kind">
+
+        <a href="contribution.html" class="card" data-row data-kind="fixed">
+            <div class="row between start">
+                <div>
+                    <h2>Class hangout</h2>
+                    <p class="small muted">GHS 50 each, due 15 Dec</p>
+                </div>
+                <span class="badge fixed">Fixed</span>
+            </div>
+            <div style="margin-top:16px">
+                <div class="row between small" style="margin-bottom:6px"><span>GHS 900 of 1,500</span><span class="muted">60%</span></div>
+                <div class="progress"><span style="width:60%"></span></div>
+                <p class="xs muted" style="margin-top:8px">18 of 30 paid in full</p>
+            </div>
+        </a>
+
+        <a href="contribution.html" class="card" data-row data-kind="open">
+            <div class="row between start">
+                <div>
+                    <h2>Kwame's wedding</h2>
+                    <p class="small muted">Give what you can, target GHS 2,000</p>
+                </div>
+                <span class="badge open">Open</span>
+            </div>
+            <div style="margin-top:16px">
+                <div class="row between small" style="margin-bottom:6px"><span>GHS 1,240 of 2,000</span><span class="muted">62%</span></div>
+                <div class="progress"><span style="width:62%"></span></div>
+                <p class="xs muted" style="margin-top:8px">22 people have given</p>
+            </div>
+        </a>
+
+        <a href="contribution.html" class="card closed" data-row data-kind="closed">
+            <div class="row between start">
+                <div>
+                    <h2>Graduation gowns</h2>
+                    <p class="small muted">GHS 80 each</p>
+                </div>
+                <span class="badge closed">Closed</span>
+            </div>
+            <div style="margin-top:16px">
+                <div class="row between small" style="margin-bottom:6px"><span>GHS 2,400 of 2,400</span><span class="muted">100%</span></div>
+                <div class="progress done"><span style="width:100%"></span></div>
+            </div>
+        </a>
+
+        <p class="empty" data-empty="contribs" hidden>No contributions match this filter.</p>
+    </section>
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>

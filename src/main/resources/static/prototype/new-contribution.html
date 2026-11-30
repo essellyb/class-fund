@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>New contribution · Class Fund</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container">
+        <a href="index.html" class="back" aria-label="Back to contributions">&larr;</a>
+        <span class="strong">New contribution</span>
+    </div>
+</header>
+<main class="container page">
+    <form class="stack" data-toast="Contribution created" data-redirect="index.html" style="gap:20px">
+
+        <div class="field"><label for="title">Title</label><input id="title" class="input" type="text" placeholder="Class hangout" required></div>
+        <div class="field"><label for="desc">Purpose (optional)</label><textarea id="desc" class="input" rows="2"></textarea></div>
+
+        <div class="field">
+            <label>Type</label>
+            <div class="radio-cards">
+                <label class="radio-card"><input type="radio" name="type" value="fixed" checked><span class="strong">Fixed</span><br><span class="xs muted">Everyone owes the same amount</span></label>
+                <label class="radio-card"><input type="radio" name="type" value="open"><span class="strong">Open</span><br><span class="xs muted">Give what you can</span></label>
+            </div>
+        </div>
+
+        <div id="fixed-fields" class="field"><label for="per">Amount per person (GHS)</label><input id="per" class="input" type="number" min="0" step="0.01" value="50"></div>
+        <div class="field"><label id="target-label" for="target">Target</label><input id="target" class="input" type="number" min="0" step="0.01" placeholder="2000"></div>
+        <div class="field"><label for="due">Deadline (optional)</label><input id="due" class="input" type="date"></div>
+
+        <div class="field">
+            <label>What members can see</label>
+            <div class="radio-cards">
+                <label class="radio-card"><input type="radio" name="visibility" value="full" checked><span class="strong">Names and amounts</span><br><span class="xs muted">Everyone sees who has paid</span></label>
+                <label class="radio-card"><input type="radio" name="visibility" value="totals"><span class="strong">Totals only</span><br><span class="xs muted">Members see the total and their own payments</span></label>
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="row between"><label>Participants</label><label class="small row" style="gap:6px"><input id="select-all" type="checkbox" checked> Select all</label></div>
+            <div class="list">
+                <label class="check"><input class="participant" type="checkbox" checked><span>Kwame Mensah</span></label>
+                <label class="check"><input class="participant" type="checkbox" checked><span>Ama Serwaa</span></label>
+                <label class="check"><input class="participant" type="checkbox" checked><span>Yaw Boateng</span></label>
+                <label class="check"><input class="participant" type="checkbox" checked><span>Efua Owusu</span></label>
+                <label class="check"><input class="participant" type="checkbox" checked><span>Esi Darko</span></label>
+            </div>
+            <p class="hint">Untick anyone who should not see this contribution, for example the person it is for.</p>
+        </div>
+
+        <button class="btn block">Create contribution</button>
+    </form>
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>

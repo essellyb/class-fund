@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>Class hangout · Class Fund</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container">
+        <a href="index.html" class="back" aria-label="Back to contributions">&larr;</a>
+        <span class="strong">Class hangout</span>
+        <div class="right">
+            <span class="badge fixed">Fixed</span>
+            <button class="link-btn" data-open="settings-sheet">Settings</button>
+        </div>
+    </div>
+</header>
+
+<main class="container page">
+
+    <section class="card">
+        <p class="small muted">GHS 50 each, due 15 Dec, 30 participants</p>
+        <div class="row between" style="margin-top:12px; align-items:flex-end">
+            <p class="big">GHS 900 <span class="small muted" style="font-weight:600">of 1,500</span></p>
+            <span class="small muted">60%</span>
+        </div>
+        <div class="progress lg" style="margin-top:8px"><span style="width:60%"></span></div>
+        <div class="grid-3 center" style="margin-top:16px">
+            <div><p class="xs muted">Collected</p><p class="strong">GHS 900</p></div>
+            <div><p class="xs muted">Spent</p><p class="strong">GHS 300</p></div>
+            <div><p class="xs muted">Remaining</p><p class="strong">GHS 600</p></div>
+        </div>
+    </section>
+
+    <nav class="tabs" aria-label="Contribution sections">
+        <button class="tab active" data-tab="members">Members</button>
+        <button class="tab" data-tab="expenses">Expenses</button>
+        <button class="tab" data-tab="activity">Activity</button>
+        <button class="tab" data-tab="chat">Chat</button>
+    </nav>
+
+    <!-- Members -->
+    <section id="members" class="panel stack">
+        <input class="input" type="search" placeholder="Search name" aria-label="Search members" data-search="memberlist">
+        <div class="chips" data-chips="memberlist">
+            <button class="chip active" data-value="all">All</button>
+            <button class="chip" data-value="unpaid">Unpaid</button>
+            <button class="chip" data-value="partial">Partial</button>
+            <button class="chip" data-value="full">Full</button>
+        </div>
+
+        <div id="memberlist" class="list" data-list data-filter-key="status">
+            <div class="item" data-row data-name="Kwame Mensah" data-status="full">
+                <div class="avatar">KM</div>
+                <div class="grow"><p class="strong truncate">Kwame Mensah</p><p class="xs muted">GHS 50 paid</p></div>
+                <span class="badge full">Full</span>
+            </div>
+            <div class="item" data-row data-name="Ama Serwaa" data-status="partial">
+                <div class="avatar">AS</div>
+                <div class="grow"><p class="strong truncate">Ama Serwaa</p><p class="xs muted">GHS 25 paid, owes GHS 25</p></div>
+                <span class="badge partial">Partial</span>
+                <button class="link-btn" data-open="pay-sheet" data-who="Ama Serwaa" data-owed="25">Record</button>
+            </div>
+            <div class="item" data-row data-name="Yaw Boateng" data-status="unpaid">
+                <div class="avatar">YB</div>
+                <div class="grow"><p class="strong truncate">Yaw Boateng</p><p class="xs muted">GHS 0 paid, owes GHS 50</p></div>
+                <span class="badge unpaid">Unpaid</span>
+                <button class="link-btn" data-open="pay-sheet" data-who="Yaw Boateng" data-owed="50">Record</button>
+            </div>
+            <div class="item" data-row data-name="Efua Owusu" data-status="full">
+                <div class="avatar">EO</div>
+                <div class="grow"><p class="strong truncate">Efua Owusu</p><p class="xs muted">GHS 50 paid</p></div>
+                <span class="badge full">Full</span>
+            </div>
+            <div class="item" data-row data-name="Kofi Annan" data-status="unpaid">
+                <div class="avatar">KA</div>
+                <div class="grow"><p class="strong truncate">Kofi Annan</p><p class="xs muted">GHS 0 paid, owes GHS 50</p></div>
+                <span class="badge unpaid">Unpaid</span>
+                <button class="link-btn" data-open="pay-sheet" data-who="Kofi Annan" data-owed="50">Record</button>
+            </div>
+        </div>
+        <p class="empty" data-empty="memberlist" hidden>No members match.</p>
+        <button class="btn ghost block" data-open="bulk-sheet">Record several payments</button>
+    </section>
+
+    <!-- Expenses -->
+    <section id="expenses" class="panel stack" hidden>
+        <div class="row between"><h2>Expenses</h2><button class="btn small" data-open="expense-sheet">Add expense</button></div>
+        <div class="list">
+            <div class="item"><div class="grow"><p class="strong">Venue deposit</p><p class="xs muted">3 Dec, MoMo</p></div><p class="strong">GHS 200</p></div>
+            <div class="item"><div class="grow"><p class="strong">Drinks</p><p class="xs muted">6 Dec, cash</p></div><p class="strong">GHS 100</p></div>
+        </div>
+        <p class="small muted">Total spent GHS 300. Remaining GHS 600.</p>
+    </section>
+
+    <!-- Activity -->
+    <section id="activity" class="panel" hidden>
+        <div class="list">
+            <div class="activity"><span class="dot"></span><div><p class="small">Payment of GHS 50 recorded for Efua Owusu</p><p class="xs muted">Today, 10:42</p></div></div>
+            <div class="activity"><span class="dot out"></span><div><p class="small">Expense added: Drinks, GHS 100</p><p class="xs muted">6 Dec, 16:10</p></div></div>
+            <div class="activity"><span class="dot"></span><div><p class="small">Payment of GHS 25 recorded for Ama Serwaa</p><p class="xs muted">5 Dec, 09:05</p></div></div>
+        </div>
+    </section>
+
+    <!-- Chat -->
+    <section id="chat" class="panel stack" hidden>
+        <div id="chat-list" class="chat">
+            <div class="msg"><div class="avatar sm">AS</div><div class="bubble"><p class="xs muted">Ama Serwaa</p><p>What time are we meeting?</p></div></div>
+            <div class="msg me"><div class="bubble"><p>2 pm at the venue. Venue is paid.</p></div></div>
+        </div>
+        <form id="chat-form" class="chat-form">
+            <input id="chat-input" class="input" type="text" placeholder="Write a message" aria-label="Message">
+            <button class="btn">Send</button>
+        </form>
+    </section>
+</main>
+
+<!-- Sheets -->
+<div id="overlay" class="overlay" hidden></div>
+
+<div id="pay-sheet" class="sheet" hidden role="dialog" aria-label="Record payment">
+    <div class="grip"></div>
+    <h3>Record payment</h3>
+    <p id="who" class="small muted" style="margin-bottom:16px"></p>
+    <form class="stack" data-toast="Payment recorded">
+        <div class="field">
+            <label for="amount">Amount (GHS)</label>
+            <div class="row">
+                <input id="amount" class="input" type="number" min="0" step="0.01" required>
+                <button type="button" id="pay-balance" class="btn ghost small" style="white-space:nowrap">Pay balance</button>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="field"><label for="method">Method</label><select id="method" class="input"><option>MoMo</option><option>Cash</option></select></div>
+            <div class="field"><label for="date">Date</label><input id="date" class="input" type="date"></div>
+        </div>
+        <div class="field"><label for="ref">MoMo reference (optional)</label><input id="ref" class="input" type="text"></div>
+        <div class="field"><label for="note">Note (optional)</label><input id="note" class="input" type="text"></div>
+        <button class="btn block">Save payment</button>
+    </form>
+</div>
+
+<div id="bulk-sheet" class="sheet" hidden role="dialog" aria-label="Record several payments">
+    <div class="grip"></div>
+    <h3>Record several payments</h3>
+    <p class="small muted" style="margin-bottom:16px">Enter an amount next to each person who paid. Leave the rest empty.</p>
+    <form class="stack" data-toast="3 payments recorded">
+        <div class="list">
+            <div class="item"><span class="grow">Ama Serwaa</span><input class="input" style="width:110px" type="number" min="0" placeholder="GHS"></div>
+            <div class="item"><span class="grow">Yaw Boateng</span><input class="input" style="width:110px" type="number" min="0" placeholder="GHS"></div>
+            <div class="item"><span class="grow">Kofi Annan</span><input class="input" style="width:110px" type="number" min="0" placeholder="GHS"></div>
+        </div>
+        <div class="field"><label for="bulk-method">Method</label><select id="bulk-method" class="input"><option>MoMo</option><option>Cash</option></select></div>
+        <button class="btn block">Save payments</button>
+    </form>
+</div>
+
+<div id="expense-sheet" class="sheet" hidden role="dialog" aria-label="Add expense">
+    <div class="grip"></div>
+    <h3 style="margin-bottom:16px">Add expense</h3>
+    <form class="stack" data-toast="Expense added">
+        <div class="field"><label for="exp-title">What was it for</label><input id="exp-title" class="input" type="text" required></div>
+        <div class="grid-2">
+            <div class="field"><label for="exp-amount">Amount (GHS)</label><input id="exp-amount" class="input" type="number" min="0" step="0.01" required></div>
+            <div class="field"><label for="exp-date">Date</label><input id="exp-date" class="input" type="date"></div>
+        </div>
+        <div class="field"><label for="exp-receipt">Receipt (optional)</label><input id="exp-receipt" class="input" type="file" accept="image/*"></div>
+        <button class="btn block">Save expense</button>
+    </form>
+</div>
+
+<div id="settings-sheet" class="sheet" hidden role="dialog" aria-label="Contribution settings">
+    <div class="grip"></div>
+    <h3 style="margin-bottom:16px">Settings</h3>
+    <form class="stack" data-toast="Settings saved">
+        <div class="field">
+            <label for="vis">What members can see</label>
+            <select id="vis" class="input">
+                <option>Everyone's names and amounts</option>
+                <option>Totals and their own payments only</option>
+            </select>
+        </div>
+        <div class="field"><label for="deadline">Deadline</label><input id="deadline" class="input" type="date"></div>
+        <div class="list">
+            <label class="check"><input type="checkbox" checked><span>Members can see expenses</span></label>
+            <label class="check"><input type="checkbox" checked><span>Members can post in the chat</span></label>
+        </div>
+        <p class="small strong">Participants</p>
+        <div class="list">
+            <label class="check"><input type="checkbox" class="participant" checked><span>Kwame Mensah</span></label>
+            <label class="check"><input type="checkbox" class="participant" checked><span>Ama Serwaa</span></label>
+            <label class="check"><input type="checkbox" class="participant"><span>Esi Darko (excluded)</span></label>
+        </div>
+        <p class="hint">Excluded members cannot see this contribution at all.</p>
+        <button class="btn block">Save settings</button>
+        <button type="button" class="link-btn danger" data-close>Close this contribution</button>
+    </form>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
