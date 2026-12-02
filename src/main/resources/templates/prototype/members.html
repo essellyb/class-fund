@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Members')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('members')}"></header>
+
+<main class="container page">
+    <section class="row between">
+        <h1>Members</h1>
+        <button class="btn small" data-open="member-sheet">Add member</button>
+    </section>
+
+    <p class="alert success" th:if="${notice}" th:text="${notice}">Done</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Error</p>
+
+    <section class="card stack" th:if="${invite}">
+        <p class="strong">Invite link for <span th:text="${invite.memberName}">Name</span></p>
+        <p class="small muted">Send this on WhatsApp. They open it once to set a password. It expires in 7 days and is only shown now.</p>
+        <input id="invite-link" class="input" type="text" readonly th:value="${invite.link}" aria-label="Invite link">
+        <button type="button" class="btn ghost" data-copy="#invite-link">Copy link</button>
+    </section>
+
+    <input class="input" type="search" placeholder="Search name" aria-label="Search members" data-search="people">
+
+    <section id="people" class="list" data-list data-filter-key="role">
+        <div class="item" th:each="m : ${members}"
+             data-row th:attr="data-name=${m.fullName},data-role=${#strings.toLowerCase(m.role.name())}">
+            <div class="avatar" th:text="${#strings.substring(m.fullName, 0, 1)}">K</div>
+            <div class="grow">
+                <p class="strong truncate" th:text="${m.fullName}">Name</p>
+                <p class="xs muted" th:if="${m.phone != null}" th:text="${m.phone}">024 000 0000</p>
+                <p class="xs muted" th:if="${m.invitedBy != null}" th:text="'Added by ' + ${m.invitedBy}">Added by Name</p>
+
+                <details th:if="${currentUser.admin and m.id != currentUser.id}" style="margin-top:6px">
+                    <summary class="xs strong" style="cursor:pointer">Manage</summary>
+                    <div class="row" style="flex-wrap:wrap; gap:4px 12px; margin-top:6px">
+                        <form th:if="${m.status.name() == 'INVITED'}" th:action="@{/members/{id}/invite(id=${m.id})}" method="post" style="margin:0">
+                            <button class="link-btn">New invite link</button>
+                        </form>
+                        <form th:if="${m.status.name() == 'ACTIVE' and m.role.name() == 'MEMBER'}" th:action="@{/members/{id}/promote(id=${m.id})}" method="post" style="margin:0"
+                              onsubmit="return confirm('Make this person an admin? Admins can record payments and create contributions.');">
+                            <button class="link-btn">Make admin</button>
+                        </form>
+                        <form th:if="${m.role.name() == 'ADMIN'}" th:action="@{/members/{id}/demote(id=${m.id})}" method="post" style="margin:0"
+                              onsubmit="return confirm('Remove the admin role from this person?');">
+                            <button class="link-btn danger">Remove admin</button>
+                        </form>
+                        <form th:if="${m.role.name() == 'MEMBER' and m.status.name() != 'DISABLED'}" th:action="@{/members/{id}/disable(id=${m.id})}" method="post" style="margin:0"
+                              onsubmit="return confirm('Disable this member? They will be logged out and cannot log in.');">
+                            <button class="link-btn danger">Disable</button>
+                        </form>
+                        <form th:if="${m.status.name() == 'DISABLED'}" th:action="@{/members/{id}/enable(id=${m.id})}" method="post" style="margin:0">
+                            <button class="link-btn">Enable</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+            <span class="badge" th:classappend="${m.role.name() == 'ADMIN'} ? 'admin' : 'member'"
+                  th:text="${m.role.name() == 'ADMIN'} ? 'Admin' : 'Member'">Member</span>
+            <span class="badge pending" th:if="${m.status.name() == 'INVITED'}">Invited</span>
+            <span class="badge unpaid" th:if="${m.status.name() == 'DISABLED'}">Disabled</span>
+        </div>
+    </section>
+    <p class="empty" data-empty="people" hidden>No members match.</p>
+</main>
+
+<div id="overlay" class="overlay" hidden></div>
+
+<div id="member-sheet" class="sheet" hidden role="dialog" aria-label="Add member">
+    <div class="grip"></div>
+    <h3 style="margin-bottom:16px">Add member</h3>
+    <form class="stack" th:action="@{/members}" method="post" data-once>
+        <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" class="input" type="text" required></div>
+        <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" class="input" type="tel" required></div>
+        <div class="field"><label for="email">Email (optional)</label><input id="email" name="email" class="input" type="email"></div>
+        <p class="hint" th:unless="${currentUser.admin}">You can add up to 5 people a day. An admin can see who added whom.</p>
+        <button class="btn block">Add and create invite link</button>
+    </form>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

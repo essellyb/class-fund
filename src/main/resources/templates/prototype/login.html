@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Log in')}"></head>
+<body>
+<main class="login">
+    <div class="card">
+        <p class="brand" style="font-size:20px">Class Fund</p>
+        <p class="small muted" style="margin:4px 0 20px">Log in with the name, phone number or email your treasurer added.</p>
+
+        <p class="alert error" th:if="${param.error}">Wrong details, or too many attempts. Check them, or try again in 15 minutes.</p>
+        <p class="alert success" th:if="${param.logout}">You are logged out.</p>
+        <p class="alert success" th:if="${param.activated}">Your password is set. Log in to continue.</p>
+
+        <form class="stack" th:action="@{/login}" method="post">
+            <div class="field"><label for="username">Name, phone or email</label>
+                <input id="username" name="username" class="input" type="text" autocomplete="username" required autofocus></div>
+            <div class="field"><label for="password">Password</label>
+                <input id="password" name="password" class="input" type="password" autocomplete="current-password" required></div>
+            <button class="btn block">Log in</button>
+        </form>
+        <p class="hint" style="margin-top:16px">No account? Ask your treasurer for an invite link.</p>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New contribution')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('contributions')}"></header>
+
+<main class="container page">
+    <section>
+        <a th:href="@{/contributions}" class="small muted">&larr; All contributions</a>
+        <h1>New contribution</h1>
+    </section>
+
+    <p class="alert error" th:if="${error}" th:text="${error}">Error</p>
+
+    <form class="stack" th:action="@{/contributions}" method="post" style="gap:20px">
+
+        <div class="field">
+            <label for="title">Title</label>
+            <input id="title" name="title" class="input" type="text" maxlength="120" placeholder="Class hangout" required
+                   th:value="${form.title}">
+        </div>
+        <div class="field">
+            <label for="description">Purpose (optional)</label>
+            <textarea id="description" name="description" class="input" rows="2" maxlength="1000"
+                      th:text="${form.description}"></textarea>
+        </div>
+
+        <div class="field">
+            <label>Type</label>
+            <div class="radio-cards">
+                <label class="radio-card">
+                    <input type="radio" name="type" value="fixed" th:checked="${form.type == 'fixed'}">
+                    <span class="strong">Fixed</span><br><span class="xs muted">Everyone pays the same amount</span>
+                </label>
+                <label class="radio-card">
+                    <input type="radio" name="type" value="open" th:checked="${form.type == 'open'}">
+                    <span class="strong">Open</span><br><span class="xs muted">Give what you can</span>
+                </label>
+            </div>
+        </div>
+
+        <div id="fixed-fields" class="field">
+            <label for="per">Amount per person (GHS)</label>
+            <input id="per" name="amountPerPerson" class="input" type="number" min="0.01" step="0.01" placeholder="50"
+                   th:value="${form.amountPerPerson}">
+        </div>
+        <div class="field">
+            <label id="target-label" for="target">Target</label>
+            <input id="target" name="targetAmount" class="input" type="number" min="0.01" step="0.01" placeholder="2000"
+                   th:value="${form.targetAmount}">
+        </div>
+        <div class="field">
+            <label for="due">Deadline (optional)</label>
+            <input id="due" name="deadline" class="input" type="date" th:value="${form.deadline}">
+        </div>
+
+        <div class="field">
+            <label>What members can see</label>
+            <div class="radio-cards">
+                <label class="radio-card">
+                    <input type="radio" name="visibility" value="full" th:checked="${form.visibility == 'full'}">
+                    <span class="strong">Names and amounts</span><br><span class="xs muted">Everyone sees who has paid</span>
+                </label>
+                <label class="radio-card">
+                    <input type="radio" name="visibility" value="totals" th:checked="${form.visibility == 'totals'}">
+                    <span class="strong">Totals only</span><br><span class="xs muted">Members see the total and their own payments</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="row between">
+                <label>Participants</label>
+                <label class="small row" style="gap:6px">
+                    <input id="select-all" type="checkbox"
+                           th:checked="${form.participantIds.size() == memberOptions.size()}"> Select all
+                </label>
+            </div>
+            <div class="list">
+                <label class="check" th:each="m : ${memberOptions}">
+                    <input class="participant" type="checkbox" name="participantIds" th:value="${m.id}"
+                           th:checked="${form.participantIds.contains(m.id)}">
+                    <span th:text="${m.fullName}">Member name</span>
+                </label>
+            </div>
+            <p class="hint">Untick anyone who should not see this contribution, for example the person it is for. That can be another admin, or yourself: you created it, so you can still see and manage it.</p>
+        </div>
+
+        <button class="btn block">Create contribution</button>
+    </form>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

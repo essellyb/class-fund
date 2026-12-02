@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Contributions')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('contributions')}"></header>
+
+<main class="container page">
+
+    <p class="alert success" th:if="${notice}" th:text="${notice}">Done</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Error</p>
+
+    <section class="grid-2">
+        <div class="card tight">
+            <p class="xs muted">Collected</p>
+            <p class="strong" th:text="'GHS ' + ${#numbers.formatDecimal(listing.collected, 1, 'COMMA', 2, 'POINT')}">GHS 0.00</p>
+        </div>
+        <div class="card tight">
+            <p class="xs muted">Open</p>
+            <p class="strong" th:text="${listing.openCount}">0</p>
+        </div>
+    </section>
+
+    <section class="row between">
+        <h1>Contributions</h1>
+        <a th:if="${currentUser.admin}" th:href="@{/contributions/new}" class="btn small">New contribution</a>
+    </section>
+
+    <div class="chips" data-chips="contribs" th:if="${!#lists.isEmpty(listing.items)}">
+        <button type="button" class="chip active" data-value="all">All</button>
+        <button type="button" class="chip" data-value="fixed">Fixed</button>
+        <button type="button" class="chip" data-value="open">Open</button>
+        <button type="button" class="chip" data-value="closed">Closed</button>
+    </div>
+
+    <section id="contribs" class="stack" data-list data-filter-key="kind">
+        <a th:each="c : ${listing.items}"
+           th:href="@{/contributions/{id}(id=${c.id})}"
+           class="card" th:classappend="${c.status.name() == 'CLOSED'} ? 'closed'"
+           data-row th:attr="data-kind=${c.kind}">
+            <div class="row between start">
+                <div>
+                    <h2 th:text="${c.title}">Class hangout</h2>
+                    <p class="small muted">
+                        <span th:if="${c.type.name() == 'FIXED'}"
+                              th:text="'GHS ' + ${#numbers.formatDecimal(c.amountPerPerson, 1, 'COMMA', 2, 'POINT')} + ' each'">GHS 50.00 each</span><span
+                            th:if="${c.type.name() == 'OPEN'}">Give what you can</span><span
+                            th:if="${c.deadline != null}"
+                            th:text="', due ' + ${#temporals.format(c.deadline, 'd MMM yyyy')}"></span>
+                    </p>
+                </div>
+                <span class="badge" th:classappend="${c.kind}" th:text="${c.kindLabel}">Fixed</span>
+            </div>
+            <div style="margin-top:16px">
+                <div class="row between small" style="margin-bottom:6px">
+                    <span th:if="${c.targetAmount != null}"
+                          th:text="'GHS ' + ${#numbers.formatDecimal(c.collected, 1, 'COMMA', 2, 'POINT')} + ' of ' + ${#numbers.formatDecimal(c.targetAmount, 1, 'COMMA', 2, 'POINT')}">GHS 900.00 of 1,500.00</span>
+                    <span th:if="${c.targetAmount == null}"
+                          th:text="'GHS ' + ${#numbers.formatDecimal(c.collected, 1, 'COMMA', 2, 'POINT')} + ' collected'">GHS 900.00 collected</span>
+                    <span class="muted" th:if="${c.targetAmount != null}" th:text="${c.percent} + '%'">60%</span>
+                </div>
+                <div class="progress" th:if="${c.targetAmount != null}"
+                     th:classappend="${c.status.name() == 'CLOSED'} ? 'done'">
+                    <span th:style="'width:' + ${c.percent} + '%'"></span>
+                </div>
+                <p class="xs muted" style="margin-top:8px"
+                   th:text="${c.settledCount} + ' of ' + ${c.participantCount} + (${c.type.name() == 'FIXED'} ? ' paid in full' : ' have given')">18 of 30 paid in full</p>
+            </div>
+        </a>
+    </section>
+
+    <p class="empty" data-empty="contribs" hidden>No contributions match.</p>
+
+    <div class="card" th:if="${#lists.isEmpty(listing.items)}">
+        <p class="strong" th:text="${currentUser.admin} ? 'No contributions yet.' : 'You are not part of any contribution yet.'">No contributions yet.</p>
+        <p class="small muted" style="margin-top:4px" th:if="${currentUser.admin}">Create the first one and choose who takes part.</p>
+        <p class="small muted" style="margin-top:4px" th:unless="${currentUser.admin}">When the treasurer adds you to one, it shows up here.</p>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

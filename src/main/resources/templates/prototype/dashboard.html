@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Contributions')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('home')}"></header>
+<main class="container page">
+    <h1>Contributions</h1>
+    <div class="card">
+        <p class="strong">Welcome, <span th:text="${currentUser.fullName}">Name</span>.</p>
+        <p class="small muted" style="margin-top:4px">Contributions are the next thing we build. For now you can manage members.</p>
+        <a th:if="${currentUser.admin}" th:href="@{/members}" class="btn small" style="display:inline-block; margin-top:12px">Go to members</a>
+    </div>
+</main>
+</body>
+</html>

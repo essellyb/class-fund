@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${c.title})}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('contributions')}"></header>
+
+<main class="container page">
+
+    <p class="alert success" th:if="${notice}" th:text="${notice}">Done</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Error</p>
+
+    <section class="row between start">
+        <div>
+            <a th:href="@{/contributions}" class="small muted">&larr; All contributions</a>
+            <h1 th:text="${c.title}">Class hangout</h1>
+        </div>
+        <div class="row">
+            <span class="badge" th:classappend="${c.kind}" th:text="${c.kindLabel}">Fixed</span>
+            <button type="button" class="link-btn" data-open="settings-sheet"
+                    th:if="${currentUser.admin and c.status.name() == 'OPEN'}">Settings</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <p class="small" th:if="${c.description != null}" th:text="${c.description}" style="margin-bottom:8px">Purpose</p>
+        <p class="small muted">
+            <span th:if="${c.type.name() == 'FIXED'}"
+                  th:text="'GHS ' + ${#numbers.formatDecimal(c.amountPerPerson, 1, 'COMMA', 2, 'POINT')} + ' each'">GHS 50.00 each</span><span
+                th:if="${c.type.name() == 'OPEN'}">Give what you can</span><span
+                th:if="${c.deadline != null}"
+                th:text="', due ' + ${#temporals.format(c.deadline, 'd MMM yyyy')}"></span><span
+                th:text="', ' + ${c.participantCount} + (${c.participantCount == 1} ? ' participant' : ' participants')"></span>
+        </p>
+
+        <div class="row between" style="margin-top:12px; align-items:flex-end">
+            <p class="big">
+                <span th:text="'GHS ' + ${#numbers.formatDecimal(c.collected, 1, 'COMMA', 2, 'POINT')}">GHS 900.00</span>
+                <span class="small muted" style="font-weight:600" th:if="${c.targetAmount != null}"
+                      th:text="'of ' + ${#numbers.formatDecimal(c.targetAmount, 1, 'COMMA', 2, 'POINT')}">of 1,500.00</span>
+            </p>
+            <span class="small muted" th:if="${c.targetAmount != null}" th:text="${c.percent} + '%'">60%</span>
+        </div>
+        <div class="progress lg" style="margin-top:8px" th:if="${c.targetAmount != null}"
+             th:classappend="${c.status.name() == 'CLOSED'} ? 'done'">
+            <span th:style="'width:' + ${c.percent} + '%'"></span>
+        </div>
+        <p class="xs muted" style="margin-top:8px"
+           th:text="${c.settledCount} + ' of ' + ${c.participantCount} + (${c.type.name() == 'FIXED'} ? ' paid in full' : ' have given')">18 of 30 paid in full</p>
+        <p class="xs muted" style="margin-top:8px" th:if="${c.status.name() == 'CLOSED'}">This contribution is closed.</p>
+    </section>
+
+    <button type="button" class="btn ghost block" data-open="bulk-sheet"
+            th:if="${currentUser.admin and c.status.name() == 'OPEN'}">Record several payments</button>
+
+    <div class="tabs">
+        <button type="button" class="tab" th:classappend="${tab != 'payments'} ? 'active'" data-tab="participants">Participants</button>
+        <button type="button" class="tab" th:classappend="${tab == 'payments'} ? 'active'" data-tab="payments"
+                th:text="'Payments (' + ${payments.size()} + ')'">Payments</button>
+    </div>
+
+    <section id="participants" class="panel stack" th:hidden="${tab == 'payments'}">
+
+        <p class="small muted" th:unless="${c.canSeeEveryone}">
+            The treasurer chose to share totals only. You can see your own payments below.
+        </p>
+
+        <input class="input" type="search" placeholder="Search name" aria-label="Search members" data-search="memberlist"
+               th:if="${c.canSeeEveryone}">
+        <div class="chips" data-chips="memberlist" th:if="${c.canSeeEveryone}">
+            <button type="button" class="chip active" data-value="all">All</button>
+            <button type="button" class="chip" data-value="unpaid"
+                    th:text="${c.type.name() == 'FIXED'} ? 'Unpaid' : 'Not given'">Unpaid</button>
+            <button type="button" class="chip" data-value="partial" th:if="${c.type.name() == 'FIXED'}">Partial</button>
+            <button type="button" class="chip" data-value="full"
+                    th:text="${c.type.name() == 'FIXED'} ? 'Paid' : 'Given'">Paid</button>
+        </div>
+
+        <div id="memberlist" class="list" data-list data-filter-key="status">
+            <div class="item" th:each="r : ${c.rows}" data-row
+                 th:attr="data-name=${r.name},data-status=${r.filter}">
+                <div class="avatar" th:text="${#strings.substring(r.name, 0, 1)}">K</div>
+                <div class="grow">
+                    <p class="strong truncate" th:text="${r.name}">Member name</p>
+                    <p class="xs muted">
+                        <span th:text="'GHS ' + ${#numbers.formatDecimal(r.paid, 1, 'COMMA', 2, 'POINT')} + (${c.type.name() == 'FIXED'} ? ' paid' : ' given')">GHS 25.00 paid</span><span
+                            th:if="${c.type.name() == 'FIXED' and r.balance.signum() > 0}"
+                            th:text="', owes GHS ' + ${#numbers.formatDecimal(r.balance, 1, 'COMMA', 2, 'POINT')}"></span>
+                    </p>
+                </div>
+                <span class="badge" th:classappend="${r.filter}" th:text="${r.label}">Partial</span>
+                <button type="button" class="link-btn" data-open="pay-sheet"
+                        th:if="${currentUser.admin and c.status.name() == 'OPEN'}"
+                        th:attr="data-member=${r.memberId},data-name=${r.name},data-balance=${c.type.name() == 'FIXED' and r.balance.signum() > 0 ? r.balance : ''}">Record</button>
+            </div>
+        </div>
+        <p class="empty" data-empty="memberlist" hidden>No members match.</p>
+    </section>
+
+    <section id="payments" class="panel stack" th:hidden="${tab != 'payments'}">
+        <p class="small muted" th:unless="${c.canSeeEveryone}">Only your own payments are listed.</p>
+
+        <div class="list" th:unless="${#lists.isEmpty(payments)}">
+            <div class="item" th:each="p : ${payments}">
+                <div class="grow">
+                    <p class="strong truncate" th:text="${p.memberName}">Member name</p>
+                    <p class="xs muted"
+                       th:text="${#temporals.format(p.paidOn, 'd MMM yyyy')} + ', ' + ${p.method} + (${p.momoReference != null} ? ' ref ' + ${p.momoReference} : '') + ', recorded by ' + ${p.recordedBy}">1 Dec 2026, Cash</p>
+                    <p class="xs muted" th:if="${p.note != null}" th:text="${p.note}">Note</p>
+                    <p class="xs muted" th:if="${p.voided}" th:text="'Voided: ' + ${p.voidReason}">Voided: reason</p>
+                </div>
+                <span class="strong" th:styleappend="${p.voided} ? 'text-decoration: line-through'"
+                      th:text="'GHS ' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">GHS 50.00</span>
+                <span class="badge closed" th:if="${p.voided}">Voided</span>
+                <button type="button" class="link-btn danger" data-open="void-sheet"
+                        th:if="${currentUser.admin and c.status.name() == 'OPEN' and !p.voided}"
+                        th:attr="data-action=@{/contributions/{id}/payments/{pid}/void(id=${c.id},pid=${p.id})},data-summary=${p.memberName + ', GHS ' + p.amount}">Void</button>
+            </div>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(payments)}">No payments recorded yet.</p>
+    </section>
+</main>
+
+<!-- Settings: admin only, and only while the contribution is open -->
+<th:block th:if="${currentUser.admin and c.status.name() == 'OPEN'}">
+    <div id="overlay" class="overlay" hidden></div>
+
+    <div id="settings-sheet" class="sheet" hidden role="dialog" aria-label="Contribution settings">
+        <div class="grip"></div>
+        <h3 style="margin-bottom:16px">Settings</h3>
+
+        <form class="stack" th:action="@{/contributions/{id}/settings(id=${c.id})}" method="post">
+            <div class="field">
+                <label for="vis">What members can see</label>
+                <select id="vis" name="visibility" class="input">
+                    <option value="full" th:selected="${c.visibility.name() == 'FULL'}">Everyone's names and amounts</option>
+                    <option value="totals" th:selected="${c.visibility.name() == 'TOTALS_ONLY'}">Totals and their own payments only</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="deadline">Deadline</label>
+                <input id="deadline" name="deadline" class="input" type="date" th:value="${c.deadline}">
+            </div>
+            <div class="list">
+                <label class="check">
+                    <input type="checkbox" name="expensesVisible" value="true" th:checked="${c.expensesVisible}">
+                    <span>Members can see expenses</span>
+                </label>
+            </div>
+
+            <p class="small strong">Participants</p>
+            <div class="list">
+                <label class="check" th:each="m : ${memberOptions}">
+                    <input type="checkbox" class="participant" name="participantIds" th:value="${m.id}"
+                           th:checked="${c.participantIds.contains(m.id)}">
+                    <span th:text="${m.fullName} + (${m.disabled} ? ' (disabled)' : '')">Member name</span>
+                </label>
+            </div>
+            <p class="hint">Excluded members cannot see this contribution at all. Anyone with payments on record has to stay.</p>
+            <button class="btn block">Save settings</button>
+        </form>
+
+        <form th:action="@{/contributions/{id}/close(id=${c.id})}" method="post" style="margin-top:12px"
+              onsubmit="return confirm('Close this contribution? It cannot be changed afterwards.');">
+            <button class="link-btn danger">Close this contribution</button>
+        </form>
+    </div>
+
+    <div id="pay-sheet" class="sheet" hidden role="dialog" aria-label="Record payment">
+        <div class="grip"></div>
+        <h3>Record payment</h3>
+        <p id="pay-who" class="small muted" style="margin-bottom:16px"></p>
+
+        <form class="stack" th:action="@{/contributions/{id}/payments(id=${c.id})}" method="post" data-once>
+            <input type="hidden" id="pay-member" name="memberId">
+            <div class="field">
+                <label for="pay-amount">Amount (GHS)</label>
+                <input id="pay-amount" name="amount" class="input" type="number" step="0.01" min="0.01" max="1000000" required>
+                <button type="button" id="pay-balance" class="link-btn" style="justify-self:start">Use full balance</button>
+            </div>
+            <div class="field">
+                <label for="pay-method">Method</label>
+                <select id="pay-method" name="method" class="input">
+                    <option value="MOMO">MoMo</option>
+                    <option value="CASH">Cash</option>
+                    <option value="BANK">Bank</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="pay-date">Date paid</label>
+                <input id="pay-date" name="paidOn" class="input" type="date" th:value="${today}" th:max="${today}" required>
+            </div>
+            <div class="field" id="pay-ref-field">
+                <label id="pay-ref-label" for="pay-ref">MoMo reference (optional)</label>
+                <input id="pay-ref" name="momoReference" class="input" maxlength="60" autocomplete="off">
+            </div>
+            <div class="field">
+                <label for="pay-note">Note (optional)</label>
+                <input id="pay-note" name="note" class="input" maxlength="200">
+            </div>
+            <button class="btn block">Save payment</button>
+        </form>
+    </div>
+
+    <div id="bulk-sheet" class="sheet" hidden role="dialog" aria-label="Record several payments">
+        <div class="grip"></div>
+        <h3 style="margin-bottom:16px">Record several payments</h3>
+
+        <form class="stack" th:action="@{/contributions/{id}/payments/bulk(id=${c.id})}" method="post" data-once>
+            <div class="field">
+                <label for="bulk-method">Method</label>
+                <select id="bulk-method" name="method" class="input">
+                    <option value="CASH">Cash</option>
+                    <option value="MOMO">MoMo</option>
+                    <option value="BANK">Bank</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="bulk-date">Date paid</label>
+                <input id="bulk-date" name="paidOn" class="input" type="date" th:value="${today}" th:max="${today}" required>
+            </div>
+            <div class="list">
+                <label class="item" th:each="r : ${c.rows}">
+                    <span class="grow truncate" th:text="${r.name}">Member name</span>
+                    <input class="input" type="number" step="0.01" min="0.01" max="1000000" style="width:130px"
+                           th:name="|amounts[${r.memberId}]|" th:attr="aria-label=${'Amount for ' + r.name}">
+                </label>
+            </div>
+            <p class="hint">Leave a box empty to skip that person. If any amount is invalid, nothing is saved.</p>
+            <button class="btn block">Save payments</button>
+        </form>
+    </div>
+
+    <div id="void-sheet" class="sheet" hidden role="dialog" aria-label="Void payment">
+        <div class="grip"></div>
+        <h3>Void payment</h3>
+        <p id="void-summary" class="small muted" style="margin-bottom:16px"></p>
+
+        <form id="void-form" class="stack" method="post" th:action="@{/contributions}" data-once>
+            <div class="field">
+                <label for="void-reason">Reason</label>
+                <input id="void-reason" name="reason" class="input" maxlength="200" required>
+            </div>
+            <p class="hint">The payment stays in the history but no longer counts towards the totals.</p>
+            <button class="btn block">Void payment</button>
+        </form>
+    </div>
+</th:block>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

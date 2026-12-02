@@ -169,3 +169,11 @@ a.card:hover { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .sheet { animation: none; }
 }
+
+/* Messages */
+.alert { padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.alert.error { background: var(--red-soft); color: var(--red); }
+.alert.success { background: var(--accent-soft); color: var(--accent-dark); }
+
+/* The hidden attribute must always win over display rules such as .field { display: grid } */
+[hidden] { display: none !important; }

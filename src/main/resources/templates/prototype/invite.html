@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Set your password')}"></head>
+<body>
+<main class="login">
+    <div class="card">
+        <p class="brand" style="font-size:20px">Class Fund</p>
+
+        <th:block th:if="${valid}">
+            <p class="small muted" style="margin:4px 0 20px">
+                Welcome, <span class="strong" th:text="${memberName}">Name</span>. Choose a password to finish setting up your account.
+            </p>
+            <p class="alert error" th:if="${error}" th:text="${error}">Error</p>
+            <form class="stack" th:action="@{/invite/{token}(token=${token})}" method="post">
+                <div class="field"><label for="password">Password</label>
+                    <input id="password" name="password" class="input" type="password" minlength="8" autocomplete="new-password" required autofocus>
+                    <span class="hint">At least 8 characters.</span></div>
+                <div class="field"><label for="confirm">Confirm password</label>
+                    <input id="confirm" name="confirm" class="input" type="password" minlength="8" autocomplete="new-password" required></div>
+                <button class="btn block">Set password</button>
+            </form>
+        </th:block>
+
+        <th:block th:unless="${valid}">
+            <p class="alert error" style="margin-top:16px">This invite link is invalid or has expired. Ask your treasurer for a new one.</p>
+            <a class="btn ghost block" th:href="@{/login}" style="margin-top:12px">Go to log in</a>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>
